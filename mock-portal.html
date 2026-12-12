@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Exam & Mock Arena - StudyBuddy AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+  <style>
+    body { background: #f1f5f9; margin: 0; }
+    .portal-container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 60px; }
+    .portal-navbar {
+      background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+      padding: 16px 24px; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 24px; box-shadow: var(--shadow-sm);
+    }
+    .portal-brand {
+      display: flex; align-items: center; gap: 10px; font-size: 1.35rem; font-weight: 800;
+      background: var(--gradient-main); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-box {
+      background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md);
+      padding: 18px 20px; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px;
+    }
+    .stat-icon {
+      width: 48px; height: 48px; border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; font-size: 1.35rem; flex-shrink: 0;
+    }
+    .xp-bar-bg { width: 100%; height: 7px; background: #e2e8f0; border-radius: 50px; overflow: hidden; margin-top: 6px; }
+    .xp-bar-fill { height: 100%; background: var(--gradient-main); width: 0%; transition: width 0.4s ease; }
+
+    /* Mode Switcher Tabs */
+    .portal-tabs { display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
+    .portal-tab-btn {
+      padding: 11px 20px; border-radius: 12px; border: 1.5px solid #cbd5e1; background: #ffffff;
+      font-weight: 700; font-size: 0.95rem; color: #334155; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .portal-tab-btn.active {
+      background: var(--gradient-main); color: #ffffff; border-color: transparent; box-shadow: var(--shadow-sm);
+    }
+
+    /* Filtered Topic Chips Row */
+    .filtered-topics-box {
+      margin-bottom: 18px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+    .filtered-topics-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    /* View-Only Protected Reader Box */
+    .protected-reader-box {
+      margin-top: 22px; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 14px;
+      padding: 24px; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; position: relative;
+    }
+    .view-only-banner {
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: #fef3c7; color: #92400e; padding: 10px 16px; border-radius: 10px;
+      font-size: 0.86rem; font-weight: 700; margin-bottom: 16px; border: 1px solid #fcd34d;
+    }
+    .reader-content {
+      font-size: 0.98rem; line-height: 1.75; color: #1e293b; white-space: pre-line;
+      max-height: 560px; overflow-y: auto; padding-right: 8px;
+    }
+    @media print { .protected-reader-box { display: none !important; } }
+
+    /* Dedicated Fullscreen Exam Window */
+    .exam-fullscreen-overlay {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 99999;
+      background: #f1f5f9; overflow-y: auto; display: none; flex-direction: column;
+    }
+    .exam-fs-header {
+      position: sticky; top: 0; z-index: 10; background: #0f172a; color: #ffffff;
+      padding: 14px 28px; display: flex; align-items: center; justify-content: space-between;
+      flex-wrap: wrap; gap: 12px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+    .exam-fs-body { max-width: 920px; width: 100%; margin: 24px auto; padding: 0 20px 60px; }
+    .warning-pill {
+      background: rgba(239, 68, 68, 0.25); border: 1px solid #ef4444; color: #fecaca;
+      padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700;
+    }
+    .timer-pill {
+      background: #2563eb; color: #ffffff; padding: 6px 16px; border-radius: 50px; font-weight: 700; font-size: 0.95rem;
+    }
+    .pyq-tag {
+      display: inline-block; margin-left: 8px; padding: 2px 10px; border-radius: 50px;
+      font-size: 0.75rem; font-weight: 700; background: #fef3c7; color: #b45309;
+    }
+    .mcq-card {
+      border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; margin-bottom: 16px;
+      background: #ffffff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .mcq-question { font-weight: 700; font-size: 1.04rem; margin-bottom: 14px; color: #0f172a; line-height: 1.55; }
+    .mcq-options { display: flex; flex-direction: column; gap: 10px; }
+    .mcq-option {
+      display: flex; align-items: center; gap: 10px; padding: 11px 15px; border: 1.5px solid #e2e8f0;
+      border-radius: 10px; cursor: pointer; font-size: 0.96rem; background: #ffffff;
+    }
+    .mcq-option:hover { background: #f8fafc; border-color: #2563eb; }
+    .mcq-option.correct { background: #ecfdf5; border-color: #10b981; color: #065f46; font-weight: 600; }
+    .mcq-option.wrong { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+    .mcq-explanation {
+      margin-top: 12px; padding: 12px 15px; border-radius: 8px; background: #eff6ff;
+      color: #1e3a8a; font-size: 0.92rem; line-height: 1.55;
+    }
+    .score-banner {
+      background: linear-gradient(135deg, #2563eb, #7c3aed); color: #ffffff; padding: 20px 24px;
+      border-radius: 14px; margin-bottom: 20px; display: flex; align-items: center;
+      justify-content: space-between; flex-wrap: wrap; gap: 12px;
+    }
+    .warning-modal-backdrop {
+      position: fixed; inset: 0; z-index: 100000; background: rgba(15, 23, 42, 0.9);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .warning-modal {
+      background: #ffffff; max-width: 440px; width: 100%; border-radius: 16px; padding: 28px;
+      text-align: center; border-top: 6px solid #ef4444; box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+    .warning-badge {
+      display: inline-block; background: #fee2e2; color: #dc2626; font-weight: 800;
+      padding: 6px 14px; border-radius: 50px; font-size: 0.88rem; margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <!-- SETUP VIEW (Hidden automatically when test starts) -->
+  <div class="portal-container" id="portalSetupView">
+    <header class="portal-navbar">
+      <div class="portal-brand">
+        <i class="fa-solid fa-trophy"></i>
+        <span>StudyBuddy AI — Personal Exam Arena</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <div class="ai-status-badge" id="aiStatusBadge">
+          <i class="fa-solid fa-circle-nodes"></i>
+          <span id="aiStatusText">Checking AI...</span>
+        </div>
+        <a href="dashboard.html" class="btn btn-outline btn-sm">
+          <i class="fa-solid fa-table-columns"></i> Study Dashboard
+        </a>
+      </div>
+    </header>
+
+    <!-- Student Level & Streak -->
+    <section class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-icon" style="background: #eff6ff; color: #2563eb;"><i class="fa-solid fa-medal"></i></div>
+        <div style="flex: 1;">
+          <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">STUDENT LEVEL</div>
+          <div style="font-size: 1.15rem; font-weight: 800;" id="studentLevelText">Level 1 • Beginner</div>
+          <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpProgressBar"></div></div>
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 3px;" id="xpDetailText">0 / 100 XP</div>
+        </div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-icon" style="background: #fff7ed; color: #ea580c;"><i class="fa-solid fa-fire"></i></div>
+        <div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">DAILY STREAK</div>
+          <div style="font-size: 1.25rem; font-weight: 800; color: #ea580c;" id="streakCountText">0 Days 🔥</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);" id="streakSubText">Attempt 1 test today!</div>
+        </div>
+      </div>
+
+      <div class="stat-box">
+        <div class="stat-icon" style="background: #ecfdf5; color: #059669;"><i class="fa-solid fa-clipboard-check"></i></div>
+        <div>
+          <div style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">TESTS ATTEMPTED</div>
+          <div style="font-size: 1.25rem; font-weight: 800;" id="totalTestsText">0 Tests</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted);" id="avgAccuracyText">Avg Accuracy: 0%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Switcher Tabs -->
+    <div class="portal-tabs">
+      <button type="button" class="portal-tab-btn active" data-panel="examSetupPanel">
+        <i class="fa-solid fa-stopwatch"></i> Proctored Mock Test & 10-Yr MCQs
+      </button>
+      <button type="button" class="portal-tab-btn" data-panel="readingMaterialPanel">
+        <i class="fa-solid fa-book-open-reader"></i> Reading Material & 10-Yr PYQs (View Only)
+      </button>
+    </div>
+
+    <!-- PANEL 1: PROCTORED MOCK TEST & 10-YEAR PYQs -->
+    <section class="dashboard-card portal-panel" id="examSetupPanel">
+      <div class="card-header">
+        <div>
+          <h3>Start Your Proctored Mock Test or 10-Year PYQ Paper</h3>
+          <p>Select an Exam Category below—only topics belonging to that selected exam will appear.</p>
+        </div>
+      </div>
+
+      <form id="mockTestForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="testCategory">Exam Category *</label>
+            <select id="testCategory">
+              <option value="BDS (Bachelor of Dental Surgery - RUHS / DCI / NEET MDS)">BDS (Bachelor of Dental Surgery - RUHS / DCI / NEET MDS)</option>
+              <option value="RUHS (B.Sc Nursing / Paramedical / Pharmacy)">RUHS (B.Sc Nursing / Paramedical / Pharmacy)</option>
+              <option value="Police SI & State Constable">Police SI & State Constable</option>
+              <option value="Engineering (B.Tech / GATE)">Engineering (B.Tech / GATE)</option>
+              <option value="SSC & Railways (CBT)">SSC & Railways (CGL, CHSL, RRB)</option>
+              <option value="Banking (IBPS / SBI)">Banking (IBPS, SBI, RBI)</option>
+              <option value="UPSC / State PSC">UPSC & State PSC</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="testSubject">Subject / Topic *</label>
+            <select id="testSubject"></select>
+          </div>
+          <div class="form-group">
+            <label for="testMode">Paper Type *</label>
+            <select id="testMode">
+              <option value="10-Year PYQs" selected>Last 10 Years PYQs (2016–2026)</option>
+              <option value="Mock Test">Fresh Mock Test</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="testLanguage">Language *</label>
+            <select id="testLanguage">
+              <option value="English" selected>English</option>
+              <option value="Hindi">Hindi (हिन्दी)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="testDifficulty">Difficulty</label>
+            <select id="testDifficulty">
+              <option value="Easy">Easy</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Hard">Hard (Exam Level)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="testCount">Number of Questions *</label>
+            <select id="testCount">
+              <option value="10" selected>10 Questions (10 Mins)</option>
+              <option value="25">25 Questions (25 Mins)</option>
+              <option value="50">50 Questions (45 Mins)</option>
+              <option value="100">100 Questions (90 Mins)</option>
+              <option value="150">150 Questions (120 Mins)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Only topics of the selected Exam Category appear here -->
+        <div class="filtered-topics-box">
+          <span class="filtered-topics-title" id="testFilteredLabel">Topics in selected exam:</span>
+          <div class="preset-chips" id="testFilteredChips" style="margin-bottom: 0;"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="startTestBtn">
+          <i class="fa-solid fa-shield-halved"></i> Launch Proctored Fullscreen Exam
+        </button>
+      </form>
+    </section>
+
+    <!-- PANEL 2: VIEW-ONLY READING MATERIAL & 10-YEAR PYQs -->
+    <section class="dashboard-card portal-panel" id="readingMaterialPanel" style="display: none;">
+      <div class="card-header">
+        <div>
+          <h3>Online Reading Material & 10-Year PYQs Library (View Only)</h3>
+          <p>Select an Exam Category to view its chapters & solved 10-year PYQs on screen. Downloading and copying are disabled.</p>
+        </div>
+      </div>
+
+      <form id="readingMaterialForm">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="readCategory">Exam Category *</label>
+            <select id="readCategory">
+              <option value="BDS (Bachelor of Dental Surgery - RUHS / DCI / NEET MDS)">BDS (Bachelor of Dental Surgery - RUHS / DCI / NEET MDS)</option>
+              <option value="RUHS (B.Sc Nursing / Paramedical / Pharmacy)">RUHS (B.Sc Nursing / Paramedical / Pharmacy)</option>
+              <option value="Police SI & State Constable">Police SI & State Constable</option>
+              <option value="Engineering (B.Tech / GATE)">Engineering (B.Tech / GATE)</option>
+              <option value="SSC & Railways (CBT)">SSC & Railways (CGL, CHSL, RRB)</option>
+              <option value="Banking (IBPS / SBI)">Banking (IBPS, SBI, RBI)</option>
+              <option value="UPSC / State PSC">UPSC & State PSC</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="readTopic">Subject / Chapter *</label>
+            <select id="readTopic"></select>
+          </div>
+          <div class="form-group">
+            <label for="readType">Material Type *</label>
+            <select id="readType">
+              <option value="10-Year PYQs" selected>Last 10 Years Solved PYQs (2016–2026)</option>
+              <option value="Revision Notes">Short Revision Notes & Key Facts</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="readLanguage">Language *</label>
+            <select id="readLanguage">
+              <option value="English" selected>English</option>
+              <option value="Hindi">Hindi (हिन्दी)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Only topics of the selected Exam Category appear here -->
+        <div class="filtered-topics-box">
+          <span class="filtered-topics-title" id="readFilteredLabel">Chapters in selected exam:</span>
+          <div class="preset-chips" id="readFilteredChips" style="margin-bottom: 0;"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="loadMaterialBtn">
+          <i class="fa-solid fa-eye"></i> Open View-Only Material
+        </button>
+      </form>
+
+      <div id="protectedReaderBox" class="protected-reader-box" style="display: none;">
+        <div class="view-only-banner">
+          <span><i class="fa-solid fa-lock"></i> VIEW-ONLY MODE — Downloading, Copying & Printing Disabled</span>
+          <span id="readerMetaBadge"></span>
+        </div>
+        <div id="readerContent" class="reader-content"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ONLY TEST SCREEN -->
+  <div id="examFullscreenOverlay" class="exam-fullscreen-overlay">
+    <header class="exam-fs-header">
+      <div>
+        <strong id="activeTestTitle" style="font-size: 1.1rem;">Mock Test</strong>
+        <div style="font-size: 0.82rem; color: #94a3b8;" id="activeTestMeta"></div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+        <span class="warning-pill" id="warningCounterBadge">Warnings: 0 / 3</span>
+        <div class="timer-pill"><i class="fa-regular fa-clock"></i> <span id="testTimer">10:00</span></div>
+        <button type="button" class="btn btn-primary btn-sm" id="topSubmitBtn">
+          <i class="fa-solid fa-paper-plane"></i> Submit Exam
+        </button>
+      </div>
+    </header>
+
+    <div class="exam-fs-body">
+      <div id="scoreSummaryArea"></div>
+      <div id="mcqContainer"></div>
+
+      <div style="display: flex; gap: 12px; margin-top: 20px;">
+        <button type="button" class="btn btn-primary" id="submitTestBtn">
+          <i class="fa-solid fa-check-double"></i> Submit Test & View Solutions
+        </button>
+        <button type="button" class="btn btn-outline" id="closeAfterSubmitBtn" style="display: none;">
+          <i class="fa-solid fa-arrow-left"></i> Exit to Exam Portal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ANTI-CHEAT WARNING MODAL -->
+  <div id="warningModalBackdrop" class="warning-modal-backdrop">
+    <div class="warning-modal">
+      <div class="warning-badge" id="warningModalTitle">⚠️ WARNING 1 OF 3</div>
+      <h3 style="margin-bottom: 10px; color: #0f172a;">Exam Window Exit Detected!</h3>
+      <p style="color: #475569; font-size: 0.94rem; margin-bottom: 20px;" id="warningModalMsg">
+        You tried to exit fullscreen or switch tabs during an active exam. On 3 warnings, your test will be automatically submitted!
+      </p>
+      <button type="button" class="btn btn-primary" id="resumeFullscreenBtn" style="width: 100%; justify-content: center;">
+        <i class="fa-solid fa-expand"></i> Return to Fullscreen Exam
+      </button>
+    </div>
+  </div>
+
+  <script src="js/mock-portal.js?v=7"></script>
+</body>
+</html>

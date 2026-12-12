@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>study buddy ai – AI Student Assistant</title>
+  
+  <!-- Modern Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="index.html" class="logo">
+        <div class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <span>Campus <strong>Saathi</strong></span>
+      </a>
+
+      <nav class="nav-links" id="navLinks">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#ai-status">AI Architecture</a>
+        <a href="dashboard.html" class="btn btn-primary btn-sm">Open Dashboard</a>
+      </nav>
+
+      <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-bg-shape shape-1"></div>
+    <div class="hero-bg-shape shape-2"></div>
+
+    <div class="container hero-grid">
+      <div class="hero-content fade-up">
+        <span class="badge">
+          <i class="fa-solid fa-sparkles"></i> Built for College Students
+        </span>
+        <h1>Your Smart Companion for <span class="gradient-text">Stress-Free Studies</span></h1>
+        <p>
+          Manage daily tasks, summarize lecture notes, plan study schedules, and break down complex assignments—all in one clean, intelligent workspace.
+        </p>
+        <div class="hero-buttons">
+          <a href="dashboard.html" class="btn btn-primary btn-lg">
+            Get Started <i class="fa-solid fa-arrow-right"></i>
+          </a>
+          <a href="#features" class="btn btn-outline btn-lg">
+            Explore Tools
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <strong>5-in-1</strong>
+            <span>Academic Tools</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <strong>100%</strong>
+            <span>Offline Storage Ready</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <strong>Gemini</strong>
+            <span>API Ready Architecture</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Preview Card -->
+      <div class="hero-visual fade-up delay-1">
+        <div class="preview-card">
+          <div class="preview-header">
+            <div class="dots">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="preview-title">study buddy ai Workspace</span>
+            <span class="status-pill">Ready</span>
+          </div>
+          <div class="preview-body">
+            <div class="preview-task">
+              <div class="task-icon blue"><i class="fa-solid fa-robot"></i></div>
+              <div>
+                <h4>AI Study Assistant</h4>
+                <p>Ask syllabus doubts & get clear concepts</p>
+              </div>
+            </div>
+            <div class="preview-task">
+              <div class="task-icon purple"><i class="fa-solid fa-file-lines"></i></div>
+              <div>
+                <h4>Smart Notes Summarizer</h4>
+                <p>Turn long lectures into revision bullets</p>
+              </div>
+            </div>
+            <div class="preview-task">
+              <div class="task-icon indigo"><i class="fa-solid fa-calendar-check"></i></div>
+              <div>
+                <h4>Daily Study & Task Tracker</h4>
+                <p>Never miss an assignment deadline</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="features" id="features">
+    <div class="container">
+      <div class="section-header fade-up">
+        <span class="section-tag">Everything You Need</span>
+        <h2>Designed for Daily College Life</h2>
+        <p>Five focused tools built to save hours every week and keep your semester organized.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card fade-up">
+          <div class="feature-icon blue"><i class="fa-solid fa-comments"></i></div>
+          <h3>AI Chatbot</h3>
+          <p>Ask academic questions in simple language and get step-by-step explanations for tough topics.</p>
+        </div>
+
+        <div class="feature-card fade-up">
+          <div class="feature-icon purple"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <h3>Smart Notes</h3>
+          <p>Paste messy class notes or textbook paragraphs to generate crisp, exam-ready summaries.</p>
+        </div>
+
+        <div class="feature-card fade-up">
+          <div class="feature-icon indigo"><i class="fa-solid fa-clock"></i></div>
+          <h3>Study Planner</h3>
+          <p>Create structured daily study timetables balanced around your classes and exam dates.</p>
+        </div>
+
+        <div class="feature-card fade-up">
+          <div class="feature-icon blue"><i class="fa-solid fa-book-open-reader"></i></div>
+          <h3>Assignment Helper</h3>
+          <p>Break down confusing assignment prompts into clear outlines and structured answer drafts.</p>
+        </div>
+
+        <div class="feature-card fade-up">
+          <div class="feature-icon purple"><i class="fa-solid fa-list-check"></i></div>
+          <h3>Task Manager</h3>
+          <p>Add, edit, and track assignments and deadlines with automatic browser saving.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works / Architecture Note -->
+  <section class="architecture" id="how-it-works">
+    <div class="container">
+      <div class="arch-box fade-up" id="ai-status">
+        <div class="arch-content">
+          <span class="badge"><i class="fa-solid fa-shield-halved"></i> Clean & Secure Design</span>
+          <h2>Built for Real-World Scalability</h2>
+          <p>
+            study buddy ai saves your tasks, schedules, and notes locally in your browser so your data stays fast and private. Its modular AI service layer is pre-configured to connect securely to the <strong>Google Gemini API</strong> via a backend proxy—ensuring API keys are never exposed in frontend code.
+          </p>
+          <a href="dashboard.html" class="btn btn-primary">Launch Student Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-content">
+      <div class="logo">
+        <div class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+        <span>Campus <strong>Saathi</strong></span>
+      </div>
+      <p>Student Innovation Project • Empowering Smarter Learning</p>
+    </div>
+  </footer>
+
+  <!-- JavaScript Files -->
+  <script src="js/ai-service.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

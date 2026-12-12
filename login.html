@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Login (Gmail OTP Verified) - StudyBuddy AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    body {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #eff6ff 0%, #f5f3ff 100%); padding: 20px; margin: 0;
+    }
+    .auth-card {
+      background: #ffffff; max-width: 440px; width: 100%; border-radius: 20px;
+      padding: 36px 32px; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08); border: 1px solid #e2e8f0;
+    }
+    .auth-logo {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+      font-size: 1.5rem; font-weight: 800; color: #2563eb; margin-bottom: 8px;
+    }
+    .auth-sub { text-align: center; color: #64748b; font-size: 0.92rem; margin-bottom: 24px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-size: 0.86rem; font-weight: 700; color: #334155; margin-bottom: 6px; }
+    .field input {
+      width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      font-size: 0.96rem; outline: none; box-sizing: border-box;
+    }
+    .field input:focus { border-color: #2563eb; }
+    .otp-input {
+      letter-spacing: 8px; font-size: 1.35rem !important; font-weight: 800; text-align: center;
+    }
+    .status-msg {
+      padding: 10px 14px; border-radius: 10px; font-size: 0.86rem; font-weight: 600;
+      margin-bottom: 14px; display: none;
+    }
+    .status-msg.error { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; display: block; }
+    .status-msg.success { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; display: block; }
+  </style>
+</head>
+<body>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <i class="fa-solid fa-graduation-cap"></i>
+      <span>StudyBuddy AI</span>
+    </div>
+    <p class="auth-sub">Verify your Gmail via OTP to prevent fake logins and access your Exam Arena.</p>
+
+    <div id="authStatus" class="status-msg"></div>
+
+    <!-- STEP 1: Enter Name & Gmail -->
+    <form id="sendOtpForm">
+      <div class="field">
+        <label for="studentName">Full Name *</label>
+        <input type="text" id="studentName" placeholder="e.g., Rahul Sharma" required />
+      </div>
+      <div class="field">
+        <label for="studentEmail">Gmail Address *</label>
+        <input type="email" id="studentEmail" placeholder="yourname@gmail.com" required />
+      </div>
+      <button type="submit" class="btn btn-primary" id="sendOtpBtn" style="width: 100%; justify-content: center;">
+        <i class="fa-solid fa-paper-plane"></i> Send OTP to Gmail
+      </button>
+    </form>
+
+    <!-- STEP 2: Enter 6-Digit OTP from Gmail -->
+    <form id="verifyOtpForm" style="display: none;">
+      <div class="field">
+        <label for="otpCode">Enter 6-Digit OTP sent to <span id="maskedEmailText" style="color: #2563eb;"></span></label>
+        <input type="text" id="otpCode" class="otp-input" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary" id="verifyOtpBtn" style="width: 100%; justify-content: center; margin-bottom: 10px;">
+        <i class="fa-solid fa-shield-check"></i> Verify OTP & Enter Portal
+      </button>
+      <button type="button" class="btn btn-outline" id="changeEmailBtn" style="width: 100%; justify-content: center;">
+        Change Email / Resend OTP
+      </button>
+    </form>
+  </div>
+
+  <script>
+    const API_BASE =
+      window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
+        ? "http://localhost:3000"
+        : window.location.origin;
+
+    const sendOtpForm = document.getElementById("sendOtpForm");
+    const verifyOtpForm = document.getElementById("verifyOtpForm");
+    const authStatus = document.getElementById("authStatus");
+
+    let pendingName = "";
+    let pendingEmail = "";
+
+    function showStatus(msg, type) {
+      authStatus.textContent = msg;
+      authStatus.className = `status-msg ${type}`;
+    }
+
+    sendOtpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      pendingName = document.getElementById("studentName").value.trim();
+      pendingEmail = document.getElementById("studentEmail").value.trim();
+
+      const btn = document.getElementById("sendOtpBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Sending OTP to Gmail...`;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/send-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name: pendingName, email: pendingEmail }),
+        });
+        const data = await res.json();
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Send OTP to Gmail`;
+
+        if (!res.ok) {
+          showStatus(data.error || "Could not send OTP.", "error");
+          return;
+        }
+
+        showStatus("OTP sent! Check your Gmail Inbox (or Spam folder).", "success");
+        document.getElementById("maskedEmailText").textContent = pendingEmail;
+        sendOtpForm.style.display = "none";
+        verifyOtpForm.style.display = "block";
+      } catch {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Send OTP to Gmail`;
+        showStatus("Backend server offline! Run 'npm start' first.", "error");
+      }
+    });
+
+    verifyOtpForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const otp = document.getElementById("otpCode").value.trim();
+      const btn = document.getElementById("verifyOtpBtn");
+      btn.disabled = true;
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Verifying OTP...`;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/verify-otp`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: pendingEmail, otp }),
+        });
+        const data = await res.json();
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-shield-check"></i> Verify OTP & Enter Portal`;
+
+        if (!res.ok) {
+          showStatus(data.error || "Invalid OTP.", "error");
+          return;
+        }
+
+        localStorage.setItem(
+          "studybuddy_verified_user",
+          JSON.stringify({
+            name: pendingName,
+            email: pendingEmail,
+            verified: true,
+            verifiedAt: Date.now(),
+          })
+        );
+
+        showStatus("Gmail Verified! Redirecting to Exam Portal...", "success");
+        setTimeout(() => {
+          window.location.href = "mock-portal.html";
+        }, 700);
+      } catch {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-shield-check"></i> Verify OTP & Enter Portal`;
+        showStatus("Server error while verifying OTP.", "error");
+      }
+    });
+
+    document.getElementById("changeEmailBtn").addEventListener("click", () => {
+      verifyOtpForm.style.display = "none";
+      sendOtpForm.style.display = "block";
+      authStatus.style.display = "none";
+    });
+  </script>
+</body>
+</html>

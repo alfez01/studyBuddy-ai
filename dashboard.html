@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard - StudyBuddy AI</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <div class="dashboard-wrapper">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="sidebar-logo">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>StudyBuddy AI</span>
+        </div>
+        <ul class="sidebar-nav">
+          <li><button class="sidebar-link active" data-target="tasks-section"><i class="fa-solid fa-list-check"></i> Task Manager</button></li>
+          <li><button class="sidebar-link" data-target="planner-section"><i class="fa-solid fa-calendar-days"></i> Study Planner</button></li>
+          <li><button class="sidebar-link" data-target="notes-section"><i class="fa-solid fa-wand-magic-sparkles"></i> Smart Notes</button></li>
+          <li><button class="sidebar-link" data-target="chat-section"><i class="fa-solid fa-robot"></i> AI Chatbot</button></li>
+          <li><button class="sidebar-link" data-target="assignment-section"><i class="fa-solid fa-file-pen"></i> Assignment Helper</button></li>
+          <li><a href="mock-portal.html" class="sidebar-link" style="text-decoration:none;"><i class="fa-solid fa-trophy"></i> Personal Exam Portal</a></li>
+        </ul>
+      </div>
+      <a href="index.html" class="btn btn-outline btn-sm" style="margin-top: 20px;">
+        <i class="fa-solid fa-arrow-left"></i> Back to Home
+      </a>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="topbar">
+        <h2 id="pageTitle">Task Manager</h2>
+        <div class="ai-status-badge" id="aiStatusBadge">
+          <i class="fa-solid fa-circle-nodes"></i>
+          <span id="aiStatusText">Checking AI status...</span>
+        </div>
+      </div>
+
+      <!-- 1. TASK MANAGER -->
+      <section class="tool-section active" id="tasks-section">
+        <div class="dashboard-card">
+          <div class="card-header">
+            <div>
+              <h3>Add Assignment or Task</h3>
+              <p>Tasks are saved automatically in your browser's localStorage.</p>
+            </div>
+          </div>
+          <form id="taskForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="taskTitle">Task / Assignment Title *</label>
+                <input type="text" id="taskTitle" placeholder="e.g., Data Structures Lab File" required />
+              </div>
+              <div class="form-group">
+                <label for="taskSubject">Subject</label>
+                <input type="text" id="taskSubject" placeholder="e.g., Computer Science" />
+              </div>
+              <div class="form-group">
+                <label for="taskDeadline">Deadline *</label>
+                <input type="date" id="taskDeadline" required />
+              </div>
+              <div class="form-group">
+                <label for="taskPriority">Priority</label>
+                <select id="taskPriority">
+                  <option value="High">High</option>
+                  <option value="Medium" selected>Medium</option>
+                  <option value="Low">Low</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Add Task</button>
+          </form>
+        </div>
+
+        <div class="dashboard-card" style="margin-top: 24px;">
+          <div class="card-header">
+            <h3>Your Tasks & Deadlines (<span id="taskCount">0</span>)</h3>
+            <div class="filter-tabs">
+              <button class="filter-btn active" data-filter="all">All</button>
+              <button class="filter-btn" data-filter="pending">Pending</button>
+              <button class="filter-btn" data-filter="completed">Completed</button>
+            </div>
+          </div>
+          <div id="taskList" class="task-list"></div>
+        </div>
+      </section>
+
+      <!-- 2. STUDY PLANNER -->
+      <section class="tool-section" id="planner-section">
+        <div class="dashboard-card">
+          <div class="card-header">
+            <div>
+              <h3>Daily Study Planner</h3>
+              <p>Organize your daily study timetable and revision blocks.</p>
+            </div>
+          </div>
+          <form id="plannerForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="planDay">Day *</label>
+                <select id="planDay">
+                  <option>Monday</option>
+                  <option>Tuesday</option>
+                  <option>Wednesday</option>
+                  <option>Thursday</option>
+                  <option>Friday</option>
+                  <option>Saturday</option>
+                  <option>Sunday</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="planTime">Time Slot *</label>
+                <input type="text" id="planTime" placeholder="e.g., 6:00 PM - 8:00 PM" required />
+              </div>
+              <div class="form-group">
+                <label for="planSubject">Subject / Topic *</label>
+                <input type="text" id="planSubject" placeholder="e.g., Digital Electronics Revision" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Add Study Slot</button>
+          </form>
+        </div>
+
+        <div class="dashboard-card" style="margin-top: 24px;">
+          <div class="card-header">
+            <h3>Weekly Timetable (<span id="planCount">0</span>)</h3>
+          </div>
+          <div id="plannerGrid" class="planner-grid"></div>
+        </div>
+      </section>
+
+      <!-- 3. SMART NOTES -->
+      <section class="tool-section" id="notes-section">
+        <div class="dashboard-card">
+          <div class="card-header">
+            <div>
+              <h3>Smart Notes & AI Summarizer</h3>
+              <p>Save lecture notes locally and generate quick revision summaries with Gemini AI.</p>
+            </div>
+          </div>
+          <form id="notesForm">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="noteTitle">Note Title *</label>
+                <input type="text" id="noteTitle" placeholder="e.g., Operating Systems - Unit 2" required />
+              </div>
+              <div class="form-group">
+                <label for="noteSubject">Subject</label>
+                <input type="text" id="noteSubject" placeholder="e.g., Computer Science" />
+              </div>
+            </div>
+            <div class="form-group" style="margin-bottom: 16px;">
+              <label for="noteContent">Paste or Write Your Notes *</label>
+              <textarea id="noteContent" rows="5" placeholder="Paste your class notes or topic here..." required></textarea>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> Save Note</button>
+              <button type="button" class="btn btn-outline btn-sm" id="summarizeNoteBtn"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Short Summary</button>
+            </div>
+          </form>
+
+          <div id="summaryResultBox" class="ai-output-box" style="display: none; margin-top: 20px;">
+            <div class="ai-output-header"><i class="fa-solid fa-robot"></i> Gemini AI Summary</div>
+            <p id="summaryResultText"></p>
+          </div>
+        </div>
+
+        <div class="dashboard-card" style="margin-top: 24px;">
+          <div class="card-header">
+            <h3>Saved Notes (<span id="notesCount">0</span>)</h3>
+          </div>
+          <div id="notesList" class="planner-grid"></div>
+        </div>
+      </section>
+
+      <!-- 4. AI CHATBOT -->
+      <section class="tool-section" id="chat-section">
+        <div class="dashboard-card">
+          <div class="card-header">
+            <div>
+              <h3>AI Academic Chatbot</h3>
+              <p>Ask any syllabus doubt, concept explanation, or exam question.</p>
+            </div>
+          </div>
+          <div id="chatWindow" class="chat-window">
+            <div class="chat-msg ai">Namaste! Main StudyBuddy AI hoon. Apna koi bhi subject doubt ya topic poochiye!</div>
+          </div>
+          <form id="chatForm" class="chat-input-row">
+            <input type="text" id="chatInput" placeholder="Type your academic question here..." required />
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-paper-plane"></i> Ask</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- 5. ASSIGNMENT HELPER -->
+      <section class="tool-section" id="assignment-section">
+        <div class="dashboard-card">
+          <div class="card-header">
+            <div>
+              <h3>AI Assignment Helper</h3>
+              <p>Paste your assignment question to get a step-by-step structure, key points, and outline.</p>
+            </div>
+          </div>
+          <form id="assignmentForm">
+            <div class="form-group" style="margin-bottom: 16px;">
+              <label for="assignmentPrompt">Assignment Question / Problem Statement *</label>
+              <textarea id="assignmentPrompt" rows="4" placeholder="e.g., Explain the working of a 555 Timer IC in Astable mode with applications." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-lightbulb"></i> Generate Outline & Explanation</button>
+          </form>
+
+          <div id="assignmentResultBox" class="ai-output-box" style="display: none; margin-top: 20px;">
+            <div class="ai-output-header"><i class="fa-solid fa-file-pen"></i> Assignment Breakdown</div>
+            <p id="assignmentResultText"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/ai-service.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
