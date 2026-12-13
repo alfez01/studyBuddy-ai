@@ -19,7 +19,7 @@ app.use(express.json({ limit: "2mb" }));
 // Serve Frontend HTML/CSS/JS files when deployed live
 app.use(express.static(path.join(__dirname, "..")));
 
-// --- OTP SETUP (RESEND HTTPS API) ---
+// --- OTP SETUP (GOOGLE APPS SCRIPT HTTPS ENDPOINT) ---
 const otpStore = new Map();
 
 app.post("/api/send-otp", async (req, res) => {
@@ -28,8 +28,8 @@ app.post("/api/send-otp", async (req, res) => {
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return res.status(400).json({ error: "Please enter a valid Gmail address." });
     }
-    if (!process.env.RESEND_API_KEY) {
-      return res.status(500).json({ error: "RESEND_API_KEY is not configured on server." });
+    if (!process.env.GMAIL_SCRIPT_URL) {
+      return res.status(500).json({ error: "GMAIL_SCRIPT_URL is not configured on server." });
     }
 
     const otp = String(Math.floor(100000 + Math.random() * 900000));
@@ -38,15 +38,11 @@ app.post("/api/send-otp", async (req, res) => {
       expiresAt: Date.now() + 5 * 60 * 1000,
     });
 
-    const response = await fetch("https://api.resend.com/emails", {
+    const response = await fetch(process.env.GMAIL_SCRIPT_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: "StudyBuddy AI Exam Arena <onboarding@resend.dev>",
-        to: [email],
+        to: email,
         subject: `${otp} is your StudyBuddy AI Login Verification OTP`,
         html: `
           <div style="font-family: Arial, sans-serif; max-width: 480px; margin: auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px;">
@@ -62,16 +58,20 @@ app.post("/api/send-otp", async (req, res) => {
       }),
     });
 
-    const data = await response.json();
     if (!response.ok) {
-      console.error("Resend API Error:", data);
-      return res.status(500).json({ error: data.message || "Failed to send OTP email." });
+      return res.status(500).json({ error: "Failed to send OTP via Gmail Script." });
+    }
+
+    const result = await response.json().catch(() => ({}));
+    if (result && result.success === false) {
+      console.error("Apps Script Mail Error:", result.error);
+      return res.status(500).json({ error: result.error || "Failed to send OTP via Gmail Script." });
     }
 
     return res.json({ success: true, message: "OTP sent to your Gmail!" });
   } catch (err) {
     console.error("OTP Mail Error:", err.message);
-    return res.status(500).json({ error: "Failed to send OTP email. Check RESEND_API_KEY." });
+    return res.status(500).json({ error: "Failed to send OTP email." });
   }
 });
 
