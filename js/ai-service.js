@@ -1,5 +1,10 @@
+const API_BASE_URL =
+  window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1"
+    ? "http://localhost:3000"
+    : window.location.origin;
+
 const AIService = {
-  API_BASE_URL: "http://localhost:3000",
+  API_BASE_URL,
 
   async checkStatus() {
     try {
@@ -43,7 +48,7 @@ const AIService = {
     } catch (error) {
       return {
         success: false,
-        text: "Cannot reach backend server (http://localhost:3000). Make sure 'npm start' is running in backend folder."
+        text: `Cannot reach backend server (${this.API_BASE_URL}). Please try again in a moment.`
       };
     }
   },
@@ -63,7 +68,7 @@ const AIService = {
     } catch (err) {
       return {
         success: false,
-        error: "Backend offline! Start backend server with 'npm start'."
+        error: "Backend offline! Please try again in a moment."
       };
     }
   }
