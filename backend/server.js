@@ -16,6 +16,11 @@ const MODELS = ["gemini-2.5-flash", "gemini-3.5-flash-lite"];
 app.use(cors());
 app.use(express.json({ limit: "2mb" }));
 
+// Root URL khulte hi Student Login page dikhane ke liye (Landing page /index.html par available rahega)
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "..", "login.html"));
+});
+
 // Serve Frontend HTML/CSS/JS files when deployed live
 app.use(express.static(path.join(__dirname, "..")));
 
@@ -79,18 +84,19 @@ app.post("/api/verify-otp", (req, res) => {
   const { email, otp } = req.body || {};
   if (!email || !otp) return res.status(400).json({ error: "Email and OTP are required." });
 
-  const record = otpStore.get(email.toLowerCase());
+  const normalizedEmail = email.toLowerCase().trim();
+  const record = otpStore.get(normalizedEmail);
   if (!record) return res.status(400).json({ error: "No OTP requested for this email. Click Send OTP first." });
   if (Date.now() > record.expiresAt) {
-    otpStore.delete(email.toLowerCase());
+    otpStore.delete(normalizedEmail);
     return res.status(400).json({ error: "OTP expired! Please request a new OTP." });
   }
   if (record.otp !== String(otp).trim()) {
     return res.status(400).json({ error: "Invalid OTP! Check your Gmail and try again." });
   }
 
-  otpStore.delete(email.toLowerCase());
-  return res.json({ success: true, message: "Email verified successfully!" });
+  otpStore.delete(normalizedEmail);
+  return res.json({ success: true, email: normalizedEmail, message: "Email verified successfully!" });
 });
 
 async function callGeminiWithFallback(apiKey, payload) {
