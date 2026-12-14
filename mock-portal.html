@@ -129,6 +129,25 @@
       display: inline-block; background: #fee2e2; color: #dc2626; font-weight: 800;
       padding: 6px 14px; border-radius: 50px; font-size: 0.88rem; margin-bottom: 12px;
     }
+
+    /* Account Settings Modal */
+    .account-modal-backdrop {
+      position: fixed; inset: 0; z-index: 99990; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .account-modal-card {
+      background: #ffffff; max-width: 460px; width: 100%; border-radius: 18px;
+      padding: 26px; border: 1px solid #e2e8f0; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+    .account-field { margin-bottom: 14px; }
+    .account-field label {
+      display: block; font-size: 0.84rem; font-weight: 700; color: #334155; margin-bottom: 5px;
+    }
+    .account-field input, .account-field select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px;
+      font-size: 0.94rem; box-sizing: border-box; background: #ffffff; color: #0f172a;
+    }
+    .account-field input[readonly] { background: #f8fafc; color: #64748b; }
   </style>
 </head>
 <body>
@@ -144,6 +163,9 @@
           <i class="fa-solid fa-circle-nodes"></i>
           <span id="aiStatusText">Checking AI...</span>
         </div>
+        <button type="button" class="btn btn-outline btn-sm" id="openAccountSettingsBtn" onclick="openAccountSettings()">
+          <i class="fa-solid fa-user-gear"></i> <span id="navProfileLabel">Account Settings</span>
+        </button>
         <a href="dashboard.html" class="btn btn-outline btn-sm">
           <i class="fa-solid fa-table-columns"></i> Study Dashboard
         </a>
@@ -328,6 +350,52 @@
     </section>
   </div>
 
+  <!-- ACCOUNT SETTINGS MODAL -->
+  <div id="accountSettingsModal" class="account-modal-backdrop">
+    <div class="account-modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+        <h3 style="margin:0; color:#0f172a;"><i class="fa-solid fa-user-gear"></i> Student Account Settings</h3>
+        <button type="button" onclick="closeAccountSettings()" style="border:none; background:none; font-size:1.15rem; cursor:pointer; color:#475569;">✕</button>
+      </div>
+
+      <form id="accountSettingsForm" onsubmit="saveAccountSettings(event)">
+        <div class="account-field">
+          <label for="accFullName">Full Name *</label>
+          <input type="text" id="accFullName" required placeholder="Enter your full name" />
+        </div>
+
+        <div class="account-field">
+          <label for="accEmail">Verified Gmail</label>
+          <input type="email" id="accEmail" readonly placeholder="Not logged in via OTP" />
+        </div>
+
+        <div class="account-field">
+          <label for="accTargetExam">Target Exam / Course</label>
+          <input type="text" id="accTargetExam" placeholder="e.g., GATE, B.Tech, BDS, NEET, SSC" />
+        </div>
+
+        <div class="account-field">
+          <label for="accLanguage">Preferred Language</label>
+          <select id="accLanguage">
+            <option value="English">English</option>
+            <option value="Hindi">Hindi (हिन्दी)</option>
+          </select>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:18px;">
+          <button type="submit" class="btn btn-primary" style="flex:1; justify-content:center;">
+            <i class="fa-solid fa-floppy-disk"></i> Save Changes
+          </button>
+          <button type="button" class="btn btn-outline" onclick="logoutStudyBuddy()" style="color:#dc2626; border-color:#fecaca;">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+
+        <div id="accStatusMessage" style="margin-top:12px; font-size:0.86rem; font-weight:600; color:#059669;"></div>
+      </form>
+    </div>
+  </div>
+
   <!-- ONLY TEST SCREEN -->
   <div id="examFullscreenOverlay" class="exam-fullscreen-overlay">
     <header class="exam-fs-header">
@@ -372,6 +440,81 @@
       </button>
     </div>
   </div>
+
+  <script>
+    function getStoredStudyBuddyUser() {
+      try {
+        const primary = JSON.parse(localStorage.getItem("studybuddy_user") || "null");
+        const secondary = JSON.parse(localStorage.getItem("studybuddy_verified_user") || "null");
+        return { ...(secondary || {}), ...(primary || {}) };
+      } catch {
+        return {};
+      }
+    }
+
+    function syncStudyBuddyProfileStorage(userObj) {
+      localStorage.setItem("studybuddy_user", JSON.stringify(userObj));
+      localStorage.setItem("studybuddy_verified_user", JSON.stringify(userObj));
+    }
+
+    function refreshAccountNavbar() {
+      const user = getStoredStudyBuddyUser();
+      const label = document.getElementById("navProfileLabel");
+      if (!label) return;
+      label.textContent = user.name ? `${user.name} • Profile` : "Account Settings";
+
+      if (user.language) {
+        const testLang = document.getElementById("testLanguage");
+        const readLang = document.getElementById("readLanguage");
+        if (testLang && !testLang.dataset.userTouched) testLang.value = user.language;
+        if (readLang && !readLang.dataset.userTouched) readLang.value = user.language;
+      }
+    }
+
+    function openAccountSettings() {
+      const user = getStoredStudyBuddyUser();
+      document.getElementById("accFullName").value = user.name || "";
+      document.getElementById("accEmail").value = user.email || "";
+      document.getElementById("accTargetExam").value = user.targetExam || "";
+      document.getElementById("accLanguage").value = user.language || "English";
+      document.getElementById("accStatusMessage").textContent = "";
+      document.getElementById("accountSettingsModal").style.display = "flex";
+    }
+
+    function closeAccountSettings() {
+      document.getElementById("accountSettingsModal").style.display = "none";
+    }
+
+    function saveAccountSettings(event) {
+      event.preventDefault();
+      const current = getStoredStudyBuddyUser();
+      const updated = {
+        ...current,
+        name: document.getElementById("accFullName").value.trim(),
+        email: current.email || document.getElementById("accEmail").value.trim(),
+        targetExam: document.getElementById("accTargetExam").value.trim(),
+        language: document.getElementById("accLanguage").value,
+        updatedAt: Date.now(),
+      };
+      syncStudyBuddyProfileStorage(updated);
+      refreshAccountNavbar();
+      document.getElementById("accStatusMessage").textContent = "Account settings saved!";
+    }
+
+    function logoutStudyBuddy() {
+      localStorage.removeItem("studybuddy_user");
+      localStorage.removeItem("studybuddy_verified_user");
+      window.location.href = "login.html";
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      refreshAccountNavbar();
+      const testLang = document.getElementById("testLanguage");
+      const readLang = document.getElementById("readLanguage");
+      if (testLang) testLang.addEventListener("change", () => (testLang.dataset.userTouched = "1"));
+      if (readLang) readLang.addEventListener("change", () => (readLang.dataset.userTouched = "1"));
+    });
+  </script>
 
   <script src="js/mock-portal.js?v=7"></script>
 </body>

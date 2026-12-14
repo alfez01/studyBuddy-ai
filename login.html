@@ -22,11 +22,11 @@
     .auth-sub { text-align: center; color: #64748b; font-size: 0.92rem; margin-bottom: 24px; }
     .field { margin-bottom: 16px; }
     .field label { display: block; font-size: 0.86rem; font-weight: 700; color: #334155; margin-bottom: 6px; }
-    .field input {
+    .field input, .field select {
       width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px;
-      font-size: 0.96rem; outline: none; box-sizing: border-box;
+      font-size: 0.96rem; outline: none; box-sizing: border-box; background: #fff;
     }
-    .field input:focus { border-color: #2563eb; }
+    .field input:focus, .field select:focus { border-color: #2563eb; }
     .otp-input {
       letter-spacing: 8px; font-size: 1.35rem !important; font-weight: 800; text-align: center;
     }
@@ -48,7 +48,7 @@
 
     <div id="authStatus" class="status-msg"></div>
 
-    <!-- STEP 1: Enter Name & Gmail -->
+    <!-- STEP 1: Enter Name, Gmail & Optional Profile Info -->
     <form id="sendOtpForm">
       <div class="field">
         <label for="studentName">Full Name *</label>
@@ -57,6 +57,17 @@
       <div class="field">
         <label for="studentEmail">Gmail Address *</label>
         <input type="email" id="studentEmail" placeholder="yourname@gmail.com" required />
+      </div>
+      <div class="field">
+        <label for="targetExam">Target Exam / Course</label>
+        <input type="text" id="targetExam" placeholder="e.g., GATE, B.Tech, NEET, SSC" />
+      </div>
+      <div class="field">
+        <label for="preferredLang">Preferred Language</label>
+        <select id="preferredLang">
+          <option value="English">English</option>
+          <option value="Hindi">हिन्दी (Hindi)</option>
+        </select>
       </div>
       <button type="submit" class="btn btn-primary" id="sendOtpBtn" style="width: 100%; justify-content: center;">
         <i class="fa-solid fa-paper-plane"></i> Send OTP to Gmail
@@ -90,6 +101,15 @@
 
     let pendingName = "";
     let pendingEmail = "";
+    let pendingExam = "";
+    let pendingLang = "English";
+
+    // Pre-fill if saved profile exists
+    const existingProfile = JSON.parse(localStorage.getItem("studybuddy_user") || "{}");
+    if (existingProfile.name) document.getElementById("studentName").value = existingProfile.name;
+    if (existingProfile.email) document.getElementById("studentEmail").value = existingProfile.email;
+    if (existingProfile.targetExam) document.getElementById("targetExam").value = existingProfile.targetExam;
+    if (existingProfile.language) document.getElementById("preferredLang").value = existingProfile.language;
 
     function showStatus(msg, type) {
       authStatus.textContent = msg;
@@ -100,6 +120,8 @@
       e.preventDefault();
       pendingName = document.getElementById("studentName").value.trim();
       pendingEmail = document.getElementById("studentEmail").value.trim();
+      pendingExam = document.getElementById("targetExam").value.trim() || "General Exam";
+      pendingLang = document.getElementById("preferredLang").value || "English";
 
       const btn = document.getElementById("sendOtpBtn");
       btn.disabled = true;
@@ -153,15 +175,17 @@
           return;
         }
 
-        localStorage.setItem(
-          "studybuddy_verified_user",
-          JSON.stringify({
-            name: pendingName,
-            email: pendingEmail,
-            verified: true,
-            verifiedAt: Date.now(),
-          })
-        );
+        const profilePayload = {
+          name: pendingName,
+          email: pendingEmail.toLowerCase(),
+          targetExam: pendingExam,
+          language: pendingLang,
+          verified: true,
+          verifiedAt: Date.now(),
+        };
+
+        localStorage.setItem("studybuddy_verified_user", JSON.stringify(profilePayload));
+        localStorage.setItem("studybuddy_user", JSON.stringify(profilePayload));
 
         showStatus("Gmail Verified! Redirecting to Exam Portal...", "success");
         setTimeout(() => {
